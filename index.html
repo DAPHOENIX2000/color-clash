@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Color Clash</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;min-height:100vh;background:#111;color:#fff;transition:background .6s}
+.page{display:none;min-height:100vh;flex-direction:column}
+.page.active{display:flex}
+
+/* DYNAMIC BG */
+#arena-bg{position:fixed;inset:0;z-index:0;transition:background 1s ease}
+
+/* HEADER */
+header{position:relative;z-index:10;display:flex;align-items:center;padding:1.2rem 2rem;gap:1.5rem;flex-wrap:wrap;background:rgba(0,0,0,.4);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.08)}
+.logo{font-family:'Unbounded',sans-serif;font-size:1.4rem;font-weight:900;letter-spacing:-.5px;white-space:nowrap}
+.tabs-bar{display:flex;gap:.3rem;flex:1}
+.htab{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:rgba(255,255,255,.5);font-family:'Inter',sans-serif;font-size:.8rem;padding:.45rem 1rem;cursor:pointer;transition:all .2s}
+.htab:hover{background:rgba(255,255,255,.12);color:#fff}
+.htab.active{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.25)}
+.hstats{display:flex;gap:1rem;margin-left:auto}
+.hstat{text-align:center}
+.hstat .n{font-family:'Unbounded',sans-serif;font-size:1.3rem;font-weight:700;line-height:1}
+.hstat .l{font-size:.55rem;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.3);margin-top:.1rem}
+
+/* ARENA PAGE */
+#arena{position:relative;z-index:1}
+.arena-inner{max-width:1000px;margin:0 auto;padding:2rem 1.5rem;display:flex;flex-direction:column;align-items:center;gap:2rem}
+.round-info{font-family:'Unbounded',sans-serif;font-size:.7rem;letter-spacing:.2em;color:rgba(255,255,255,.35);text-align:center}
+.battle-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:1.5rem;width:100%;align-items:start}
+.pal-card{border-radius:20px;overflow:hidden;cursor:pointer;border:2px solid rgba(255,255,255,.1);transition:all .25s;position:relative;background:rgba(0,0,0,.3);backdrop-filter:blur(10px)}
+.pal-card:hover{transform:scale(1.02);border-color:rgba(255,255,255,.35);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.pal-card.winner{border-color:#fff;box-shadow:0 0 0 3px #fff,0 20px 60px rgba(0,0,0,.5);animation:winpop .35s ease}
+.pal-card.loser{opacity:.3;transform:scale(.95)}
+@keyframes winpop{0%{transform:scale(.98)}60%{transform:scale(1.04)}100%{transform:scale(1.02)}}
+.swatches{display:flex;height:200px}
+.sw{flex:1;transition:flex .4s ease}
+.pal-card:hover .sw:hover{flex:1.6}
+.pal-info{padding:1.3rem}
+.pal-name{font-family:'Unbounded',sans-serif;font-size:1rem;font-weight:700;margin-bottom:.3rem}
+.pal-mood{font-size:.75rem;color:rgba(255,255,255,.4);margin-bottom:.8rem}
+.pal-hexes{display:flex;flex-wrap:wrap;gap:4px}
+.phex{font-size:.62rem;font-family:'Inter',sans-serif;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.5);padding:2px 7px;border-radius:4px;cursor:pointer;transition:all .15s;letter-spacing:.02em}
+.phex:hover{background:rgba(255,255,255,.15);color:#fff}
+.pal-wins{position:absolute;top:1rem;right:1rem;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:2px 10px;font-size:.65rem;font-weight:600;color:rgba(255,255,255,.6)}
+.vs-col{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;padding-top:80px}
+.vs-txt{font-family:'Unbounded',sans-serif;font-size:2.5rem;font-weight:900;color:rgba(255,255,255,.12);letter-spacing:-.02em}
+.skip-btn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.3);font-size:.72rem;padding:.4rem .9rem;border-radius:6px;cursor:pointer;transition:all .15s}
+.skip-btn:hover{color:rgba(255,255,255,.6);border-color:rgba(255,255,255,.2)}
+.result-bar{font-family:'Unbounded',sans-serif;font-size:1.1rem;font-weight:700;text-align:center;min-height:1.5rem;letter-spacing:-.02em}
+.next-btn{background:#fff;color:#111;border:none;border-radius:12px;font-family:'Unbounded',sans-serif;font-size:.9rem;font-weight:700;padding:.9rem 2.5rem;cursor:pointer;transition:all .2s;display:none}
+.next-btn:hover{transform:scale(1.03);box-shadow:0 8px 25px rgba(255,255,255,.2)}
+
+/* TASTE PAGE */
+#taste{position:relative;z-index:1;background:rgba(0,0,0,.85)}
+.taste-inner{max-width:900px;margin:0 auto;padding:2.5rem 1.5rem}
+.section-title{font-family:'Unbounded',sans-serif;font-size:.65rem;letter-spacing:.2em;color:rgba(255,255,255,.3);text-transform:uppercase;margin-bottom:1.2rem;margin-top:2rem}
+.section-title:first-child{margin-top:0}
+.color-swatch-row{display:flex;flex-wrap:wrap;gap:.5rem}
+.cswatch{width:52px;height:52px;border-radius:10px;border:2px solid rgba(255,255,255,.1);cursor:pointer;transition:all .2s;position:relative}
+.cswatch:hover{transform:scale(1.15);border-color:rgba(255,255,255,.5)}
+.cswatch::after{content:attr(data-hex);position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:.55rem;color:rgba(255,255,255,.35);white-space:nowrap;opacity:0;transition:opacity .15s}
+.cswatch:hover::after{opacity:1}
+.mood-tags{display:flex;flex-wrap:wrap;gap:.5rem}
+.mood-tag{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:.35rem .8rem;font-size:.75rem;color:rgba(255,255,255,.5)}
+.mood-tag.strong{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.25);color:#fff}
+.top-list{display:flex;flex-direction:column;gap:.5rem}
+.top-item{display:flex;align-items:center;gap:0;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+.top-swatches{display:flex;width:120px;flex-shrink:0}
+.top-swatch{flex:1;height:56px}
+.top-info{flex:1;padding:.8rem 1rem;background:rgba(255,255,255,.04)}
+.top-name{font-family:'Unbounded',sans-serif;font-size:.82rem;font-weight:700;margin-bottom:.2rem}
+.top-sub{font-size:.68rem;color:rgba(255,255,255,.3)}
+.top-count{font-family:'Unbounded',sans-serif;font-size:1.8rem;font-weight:900;color:rgba(255,255,255,.1);padding:0 1.2rem;align-self:center}
+
+/* HISTORY PAGE */
+#history{position:relative;z-index:1;background:rgba(0,0,0,.85)}
+.history-inner{max-width:1000px;margin:0 auto;padding:2.5rem 1.5rem}
+.hist-title{font-family:'Unbounded',sans-serif;font-size:1.5rem;font-weight:900;margin-bottom:1.5rem}
+.hist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.7rem}
+.hcard{border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.07);transition:transform .2s}
+.hcard:hover{transform:translateY(-3px)}
+.hswatches{display:flex;height:70px}
+.hswatch{flex:1}
+.hinfo{padding:.8rem;background:rgba(255,255,255,.04)}
+.hname{font-family:'Unbounded',sans-serif;font-size:.72rem;font-weight:700;margin-bottom:.2rem}
+.hmeta{font-size:.6rem;color:rgba(255,255,255,.25)}
+.hwon{font-size:.6rem;color:#4ade80;margin-top:.2rem}
+
+.empty-msg{color:rgba(255,255,255,.2);text-align:center;padding:4rem;font-size:.9rem}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:rgba(255,255,255,.15);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:.85rem;font-family:'Inter',sans-serif;font-weight:500;padding:.65rem 1.2rem;border-radius:10px;transform:translateY(80px);transition:transform .3s;z-index:200}
+.toast.show{transform:translateY(0)}
+@media(max-width:700px){.battle-grid{grid-template-columns:1fr}.vs-col{display:none}.hstats .hstat:nth-child(n+3){display:none}}
+</style>
+</head>
+<body>
+<div id="arena-bg" style="background:linear-gradient(135deg,#1a0533,#0d1f4a)"></div>
+
+<header>
+  <div class="logo">Color Clash ⚔️</div>
+  <div class="tabs-bar">
+    <button class="htab active" onclick="showTab('arena',this)">Arena</button>
+    <button class="htab" onclick="showTab('taste',this)">My Taste</button>
+    <button class="htab" onclick="showTab('history',this)">History</button>
+  </div>
+  <div class="hstats">
+    <div class="hstat"><div class="n" id="hv">0</div><div class="l">Votes</div></div>
+    <div class="hstat"><div class="n" id="hf">0</div><div class="l">Favs</div></div>
+    <div class="hstat"><div class="n" id="ht" style="font-size:.9rem;padding-top:.15rem" >—</div><div class="l">Top Palette</div></div>
+  </div>
+</header>
+
+<div class="page active" id="arena">
+  <div class="arena-inner">
+    <div class="round-info" id="round-info">ROUND 1 — PICK YOUR FAVOURITE</div>
+    <div class="battle-grid" id="battle-grid"></div>
+    <div class="result-bar" id="result-bar"></div>
+    <button class="next-btn" id="next-btn" onclick="nextRound()">Next Battle →</button>
+  </div>
+</div>
+
+<div class="page" id="taste">
+  <div class="taste-inner">
+    <div style="font-family:'Unbounded',sans-serif;font-size:1.4rem;font-weight:900;margin-bottom:2rem">Your Color Taste 🎨</div>
+    <div class="section-title">Favourite Colors</div>
+    <div class="color-swatch-row" id="fav-swatches"></div>
+    <div class="section-title" style="margin-top:2rem">Your Palette Moods</div>
+    <div class="mood-tags" id="mood-tags"></div>
+    <div class="section-title" style="margin-top:2rem">Most-Voted Palettes</div>
+    <div class="top-list" id="top-list"></div>
+  </div>
+</div>
+
+<div class="page" id="history">
+  <div class="history-inner">
+    <div class="hist-title">Battle History</div>
+    <div class="hist-grid" id="hist-grid"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PALETTES=[
+  {id:'sunset',name:'Sunset Blaze',mood:'Warm & energetic',colors:['#ff6b35','#f7c59f','#efefd0','#004e89','#1a936f']},
+  {id:'midnight',name:'Midnight Ocean',mood:'Deep & mysterious',colors:['#03045e','#023e8a','#0077b6','#00b4d8','#90e0ef']},
+  {id:'forest',name:'Forest Dew',mood:'Fresh & grounding',colors:['#1b4332','#2d6a4f','#52b788','#b7e4c7','#d8f3dc']},
+  {id:'candy',name:'Candy Pop',mood:'Playful & bold',colors:['#ff006e','#fb5607','#ffbe0b','#8338ec','#3a86ff']},
+  {id:'desert',name:'Desert Sand',mood:'Calm & earthy',colors:['#d4a373','#ccd5ae','#e9edc9','#fefae0','#faedcd']},
+  {id:'neon',name:'Neon Noir',mood:'Dark & electric',colors:['#0d0d0d','#1a1a2e','#16213e','#0f3460','#e94560']},
+  {id:'pastel',name:'Pastel Dream',mood:'Soft & romantic',colors:['#ffadad','#ffd6a5','#fdffb6','#caffbf','#9bf6ff']},
+  {id:'royal',name:'Royal Ink',mood:'Luxurious & deep',colors:['#10002b','#240046','#3c096c','#7b2d8b','#c77dff']},
+  {id:'autumn',name:'Autumn Spice',mood:'Rich & cozy',colors:['#6a040f','#9d0208','#d00000','#e85d04','#f48c06']},
+  {id:'arctic',name:'Arctic Frost',mood:'Cool & pure',colors:['#caf0f8','#ade8f4','#90e0ef','#48cae4','#00b4d8']},
+  {id:'matcha',name:'Matcha Zen',mood:'Balanced & natural',colors:['#606c38','#dda15e','#bc6c25','#283618','#fefae0']},
+  {id:'cyber',name:'Cyberpunk',mood:'Aggressive & glowing',colors:['#0d0221','#0a1045','#ff00ff','#00ffff','#ffff00']},
+  {id:'rose',name:'Rose Gold',mood:'Elegant & warm',colors:['#b5451b','#e07a5f','#f2cc8f','#f4f1de','#81b29a']},
+  {id:'mono',name:'Monochrome',mood:'Bold & minimal',colors:['#000000','#333333','#666666','#aaaaaa','#ffffff']},
+  {id:'tropical',name:'Tropical Punch',mood:'Vibrant & fun',colors:['#ff595e','#ffca3a','#6a4c93','#1982c4','#8ac926']},
+];
+
+let votes=JSON.parse(localStorage.getItem('cc3_votes')||'{}');
+let favColors=JSON.parse(localStorage.getItem('cc3_favs')||'[]');
+let history=JSON.parse(localStorage.getItem('cc3_hist')||'[]');
+let totalVotes=+localStorage.getItem('cc3_total')||0;
+let pA,pB,chosen=false,round=1;
+
+function showTab(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.htab').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');btn.classList.add('active');
+  if(id==='taste')renderTaste();
+  if(id==='history')renderHistory();
+}
+
+function pickTwo(){const s=[...PALETTES].sort(()=>Math.random()-.5);return[s[0],s[1]]}
+
+function renderBattle(){
+  document.getElementById('arena-bg').style.background=`linear-gradient(135deg,${pA.colors[0]}22,${pA.colors[2]}33 40%,${pB.colors[2]}33 60%,${pB.colors[0]}22)`;
+  document.getElementById('battle-grid').innerHTML=palCard(pA,'A')+`<div class="vs-col"><div class="vs-txt">VS</div><button class="skip-btn" onclick="nextRound()">Skip</button></div>`+palCard(pB,'B');
+  document.getElementById('result-bar').textContent='';
+  document.getElementById('next-btn').style.display='none';
+  document.getElementById('round-info').textContent=`ROUND ${round} — WHICH DO YOU PREFER?`;
+  chosen=false;
+}
+
+function palCard(p,side){
+  const w=votes[p.id]||0;
+  return`<div class="pal-card" id="card-${side}" onclick="vote('${side}')">
+    ${w>0?`<div class="pal-wins">▲ ${w} wins</div>`:''}
+    <div class="swatches">${p.colors.map(c=>`<div class="sw" style="background:${c}"></div>`).join('')}</div>
+    <div class="pal-info">
+      <div class="pal-name">${p.name}</div>
+      <div class="pal-mood">${p.mood}</div>
+      <div class="pal-hexes">${p.colors.map(c=>`<span class="phex" onclick="event.stopPropagation();copyHex('${c}')">${c}</span>`).join('')}</div>
+    </div>
+  </div>`;
+}
+
+function vote(side){
+  if(chosen)return;chosen=true;
+  const winner=side==='A'?pA:pB,loser=side==='A'?'B':'A';
+  document.getElementById(`card-${side}`).classList.add('winner');
+  document.getElementById(`card-${loser}`).classList.add('loser');
+  votes[winner.id]=(votes[winner.id]||0)+1;
+  localStorage.setItem('cc3_votes',JSON.stringify(votes));
+  favColors=[...winner.colors,...favColors];
+  favColors=[...new Set(favColors)].slice(0,30);
+  localStorage.setItem('cc3_favs',JSON.stringify(favColors));
+  totalVotes++;localStorage.setItem('cc3_total',totalVotes);
+  history.unshift({wname:winner.name,wid:winner.id,colors:winner.colors,lost:side==='A'?pB.name:pA.name});
+  if(history.length>60)history.pop();
+  localStorage.setItem('cc3_hist',JSON.stringify(history));
+  document.getElementById('result-bar').textContent=`✨ "${winner.name}" wins!`;
+  document.getElementById('next-btn').style.display='block';
+  updateHeader();
+}
+
+function nextRound(){[pA,pB]=pickTwo();round++;renderBattle()}
+
+function updateHeader(){
+  document.getElementById('hv').textContent=totalVotes;
+  document.getElementById('hf').textContent=[...new Set(favColors)].length;
+  const top=Object.entries(votes).sort((a,b)=>b[1]-a[1])[0];
+  if(top){const p=PALETTES.find(x=>x.id===top[0]);document.getElementById('ht').textContent=p?p.name.split(' ')[0]:'—'}
+}
+
+function renderTaste(){
+  const unique=[...new Set(favColors)].slice(0,20);
+  document.getElementById('fav-swatches').innerHTML=unique.length
+    ?unique.map(c=>`<div class="cswatch" style="background:${c}" data-hex="${c}" onclick="copyHex('${c}')"></div>`).join('')
+    :'<div class="empty-msg" style="padding:1rem">Vote to discover your colour taste.</div>';
+  const moodMap={};
+  Object.entries(votes).forEach(([id,n])=>{const p=PALETTES.find(x=>x.id===id);if(p)p.mood.split(' & ').forEach(m=>{moodMap[m.trim()]=(moodMap[m.trim()]||0)+n})});
+  const sorted=Object.entries(moodMap).sort((a,b)=>b[1]-a[1]);const max=sorted[0]?sorted[0][1]:1;
+  document.getElementById('mood-tags').innerHTML=sorted.length
+    ?sorted.map(([m,n])=>`<span class="mood-tag ${n>=max*.5?'strong':''}">${m}${n>1?` ×${n}`:''}</span>`).join('')
+    :'<span style="color:rgba(255,255,255,.2);font-size:.85rem">Vote to see your mood profile.</span>';
+  const topPs=Object.entries(votes).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  document.getElementById('top-list').innerHTML=topPs.map(([id,n])=>{
+    const p=PALETTES.find(x=>x.id===id);if(!p)return'';
+    return`<div class="top-item">
+      <div class="top-swatches">${p.colors.map(c=>`<div class="top-swatch" style="background:${c}"></div>`).join('')}</div>
+      <div class="top-info"><div class="top-name">${p.name}</div><div class="top-sub">${p.mood} · ${n} vote${n!==1?'s':''}</div></div>
+      <div class="top-count">${n}</div>
+    </div>`}).join('')||'<div style="color:rgba(255,255,255,.2);font-size:.85rem">Vote to see your top palettes.</div>';
+}
+
+function renderHistory(){
+  document.getElementById('hist-grid').innerHTML=history.length
+    ?history.slice(0,40).map(h=>`
+      <div class="hcard">
+        <div class="hswatches">${h.colors.map(c=>`<div class="hswatch" style="background:${c}"></div>`).join('')}</div>
+        <div class="hinfo"><div class="hname">${h.wname}</div><div class="hmeta">Beat ${h.lost}</div><div class="hwon">✓ Your pick</div></div>
+      </div>`).join('')
+    :'<div class="empty-msg">No battles yet. Head to the Arena!</div>';
+}
+
+function copyHex(c){navigator.clipboard.writeText(c).then(()=>showToast(`Copied ${c}`)).catch(()=>{})}
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+
+;[pA,pB]=pickTwo();renderBattle();updateHeader();
+</script>
+</body>
+</html>
